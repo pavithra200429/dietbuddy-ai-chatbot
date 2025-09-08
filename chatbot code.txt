@@ -1,0 +1,33 @@
+import os
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+import streamlit as st
+
+# Load API key
+load_dotenv()
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+
+# System instruction
+system_instruction = (
+    "You are DietBuddy, a friendly nutrition assistant. "
+    "Ask clarifying questions and keep answers concise (<=120 words)."
+)
+
+# Create chat session
+chat = client.chats.create(
+    model="gemini-2.5-flash",
+    config=types.GenerateContentConfig(
+        system_instruction=system_instruction,
+        temperature=0.6,
+    ),
+    history=[],
+)
+
+# Streamlit app
+st.title("DietBuddy - Your Nutrition Assistant")
+user_input = st.text_input("Ask me about your diet")
+
+if user_input:
+    resp = chat.send_message(user_input)
+    st.markdown(f"**DietBuddy:** {resp.text}")
